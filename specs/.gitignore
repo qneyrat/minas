@@ -1,0 +1,3 @@
+# Clarify outputs are generated per-project; keep the dir, ignore its contents.
+*
+!.gitignore
