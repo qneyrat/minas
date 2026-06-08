@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "defaultMode": "plan",
+    "deny": [
+      "Read(.env*)",
+      "Read(**/credentials*)",
+      "Read(**/*secret*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/id_*)"
+    ]
+  },
+  "skillOverrides": {
+    "minas:clarify": "on"
+  },
+  "clarify": {
+    "ambiguityThreshold": 0.2,
+    "maxRounds": 20
+  }
+}

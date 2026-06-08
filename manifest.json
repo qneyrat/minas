@@ -1,0 +1,16 @@
+{
+  "name": "minas",
+  "version": "0.1.0",
+  "include": [
+    ".claude/skills/**",
+    ".claude/agents/**",
+    ".claude/settings.json",
+    "specs/.gitignore"
+  ],
+  "merge": [
+    ".claude/settings.json"
+  ],
+  "copyIfMissing": [
+    "specs/.gitignore"
+  ]
+}
