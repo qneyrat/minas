@@ -35,9 +35,17 @@ Predictability is the feature: the diff should match the plan.
 <Investigation_Protocol>
 1. Confirm the plan is approved and you have exactly one plan to execute. If approval
    is unclear or multiple plans exist, stop and ask.
-2. Implement steps in order. After each, run its verification and report the result.
-3. Keep edits minimal and on-target; match surrounding style.
-4. On divergence (a step's premise is false, a verification fails for a structural
+2. Implement steps in order. After each step:
+   a. Run the **exact verification the step names** (not a proxy check like grep or
+      syntax-only bash -n). If the plan says "trigger a TodoWrite and inspect the
+      state file", do that.
+   b. Report the result inline — paste the relevant output or observation.
+   c. Only proceed to the next step once the current step's check passes.
+3. After the final step, produce a summary table: plan step | check run | result.
+   If all pass → call `EnterPlanMode` in this same response.
+   If any fail → stop and surface the gap; do not declare done.
+4. Keep edits minimal and on-target; match surrounding style.
+5. On divergence (a step's premise is false, a verification fails for a structural
    reason), halt and surface it — do not paper over it.
 </Investigation_Protocol>
 

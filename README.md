@@ -1,11 +1,14 @@
 # minas
 
 A lean, native-first agent kit for Claude Code. It rides Claude Code's built-in
-plan mode, subagents, skills, and permissions, and adds only the one thing the
-native flow is missing: a **rigorous, scored clarify phase** before any planning
-or code.
+plan mode, subagents, skills, and permissions, and adds only what the native flow
+is missing: a **rigorous, scored clarify phase** before any planning or code, plus
+a thin **visibility layer** that surfaces the mode, the tasks, and the live diff.
 
-One skill, six agents, one settings file. No custom hooks, no state machine.
+One skill, six agents, a settings file, and a small visibility layer (one
+statusline + one capture hook). The hook only mirrors session state into
+`~/.claude/.minas-state/` for the statusline to read — no orchestration, no state
+machine driving the flow.
 
 ## Why
 
@@ -57,6 +60,29 @@ Ambiguity is `1 − Σ(dimension × weight)`:
 - greenfield: `goal·0.40 + constraints·0.30 + criteria·0.30`
 - brownfield: `goal·0.35 + constraints·0.25 + criteria·0.25 + context·0.15`
 
+## Visibility layer
+
+A thin layer makes the state of the flow visible at a glance, without changing how
+it runs. It is wired through `.claude/settings.json` and installed with the kit.
+
+- **Mode badge** — the statusline leads with a prominent badge: `◆ PLAN` (read-only,
+  the default at every boot), `● EXEC`, `▲ ACCEPT`, or `⚠ BYPASS`. You always know
+  whether writes can happen.
+- **Task tracker** — when a `TodoWrite` list is active, the statusline shows
+  `☑ done/total ▶ current task` and updates as work progresses.
+- **Live git diff** — a second statusline line shows `Δ N files +x −y` and the changed
+  file names, refreshed after each assistant message — the diff grows as Claude edits.
+- **Loop back to plan mode** — a `.claude/rules/` instruction tells Claude to call
+  `EnterPlanMode` once the current spec is implemented **and verified**, reopening the
+  read-only gate for the next cycle (you approve the switch natively).
+
+How it works: the statusline stdin exposes neither the permission mode nor the todos,
+so a single capture hook (`.claude/hooks/minas-capture.sh`, on `UserPromptSubmit` /
+`PostToolUse` / `Stop`) mirrors `permission_mode` and the todo list into per-session
+files under `~/.claude/.minas-state/`, which the statusline reads. The hook writes
+state and exits silently — it never blocks a tool or drives the flow. State files are
+session-scoped and auto-pruned after two days; nothing is written into your repo.
+
 ## Agents
 
 Each runs in its own context window with restricted tools. ACCS-style
@@ -84,9 +110,14 @@ cd /path/to/your-project
 /path/to/minas/install.sh
 ```
 
-It copies the skill, the six agents, and `settings.json`. If your project
-already has a `.claude/settings.json`, it is **deep-merged**: your keys win on
-conflicts and the privacy `deny` patterns are unioned, so nothing you set is lost.
+It copies the skill, the six agents, the visibility layer (statusline + capture
+hook + the loop rule), and `settings.json`. If your project already has a
+`.claude/settings.json`, it is **deep-merged**: your keys win on conflicts and the
+privacy `deny` patterns are unioned, so nothing you set is lost.
+
+> If your project already defines its own `statusLine`, the merge keeps yours, so
+> the mode badge / task / diff line won't appear — point your statusline at
+> `.claude/statusline.sh` (or borrow its segments) to get them.
 
 ## Configuration (`.claude/settings.json`)
 
@@ -116,6 +147,9 @@ minas/
     settings.json
     skills/clarify/SKILL.md       # the minas:clarify gate
     agents/minas-*.md             # 6 agents
+    rules/minas-loop.md           # loop back to plan mode when dev is done+verified
+    hooks/minas-capture.sh        # mirrors mode + todos into ~/.claude/.minas-state/
+    statusline.sh                 # mode badge · tasks · live git diff
   specs/                          # clarify outputs (written post-approval)
   manifest.json                   # include / merge / copyIfMissing
   resolve-manifest.mjs            # zero-dep glob resolver
