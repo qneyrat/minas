@@ -48,23 +48,33 @@ fmt_reset() {
 # ---------------------------------------------------------------------------
 # Field extraction
 # ---------------------------------------------------------------------------
-cwd=$(echo "$input"     | jq -r '.cwd // .workspace.current_dir // empty')
+# Single jq extraction — one process instead of twelve. The statusline re-renders
+# on every update (far more often than any hook fires), so this is the hot path.
+# Fields are joined with US (\037), a NON-whitespace separator: empty fields (no
+# worktree, no effort, no rate_limits) keep their position. A tab/space separator
+# would collapse consecutive empties and misalign every field after the gap.
+US=$(printf '\037')
+fields=$(printf '%s' "$input" | jq -r '[
+  (.cwd // .workspace.current_dir // ""),
+  (.session_id // ""),
+  (.worktree.name // ""),
+  (.model.display_name // ""),
+  (.effort.level // ""),
+  (.context_window.total_input_tokens // ""),
+  (.context_window.context_window_size // ""),
+  (.context_window.used_percentage // ""),
+  (.rate_limits.five_hour.used_percentage // ""),
+  (.rate_limits.seven_day.used_percentage // ""),
+  (.rate_limits.five_hour.resets_at // ""),
+  (.rate_limits.seven_day.resets_at // "")
+] | map(tostring) | join("\u001f")')
+IFS=$US read -r cwd session wt_name model effort used total pct \
+  usage_5h usage_7d reset_5h reset_7d <<EOF
+$fields
+EOF
+
 dir=$(basename "$cwd" 2>/dev/null)
-session=$(echo "$input" | jq -r '.session_id // empty')
 branch=$(git -C "$cwd" --no-optional-locks symbolic-ref --short HEAD 2>/dev/null)
-
-wt_name=$(echo "$input" | jq -r '.worktree.name // empty')
-model=$(echo "$input"   | jq -r '.model.display_name // empty')
-effort=$(echo "$input"  | jq -r '.effort.level // empty')
-
-used=$(echo "$input"  | jq -r '.context_window.total_input_tokens // empty')
-total=$(echo "$input" | jq -r '.context_window.context_window_size // empty')
-pct=$(echo "$input"   | jq -r '.context_window.used_percentage // empty')
-
-usage_5h=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
-usage_7d=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
-reset_5h=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
-reset_7d=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
 
 STATE_DIR="$HOME/.claude/.minas-state"
 mode=""
@@ -72,9 +82,11 @@ todos_done=""; todos_total=""; todos_cur=""
 if [ -n "$session" ]; then
   [ -f "$STATE_DIR/$session.mode" ] && mode=$(cat "$STATE_DIR/$session.mode" 2>/dev/null)
   if [ -f "$STATE_DIR/$session.todos" ]; then
-    todos_done=$(cut -f1 "$STATE_DIR/$session.todos" 2>/dev/null)
-    todos_total=$(cut -f2 "$STATE_DIR/$session.todos" 2>/dev/null)
-    todos_cur=$(cut -f3 "$STATE_DIR/$session.todos" 2>/dev/null)
+    # One read = one near-atomic snapshot (the 3 separate cuts could straddle a
+    # hook rewrite and mix old/new fields). Tab is safe here: fields 1-2 are
+    # always non-empty integers, so no leading/middle empty field to collapse.
+    IFS=$(printf '\t') read -r todos_done todos_total todos_cur \
+      < "$STATE_DIR/$session.todos" 2>/dev/null
   fi
 fi
 # Default to plan: minas boots every session in defaultMode "plan".
