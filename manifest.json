@@ -1,9 +1,12 @@
 {
   "name": "minas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "include": [
     ".claude/skills/**",
     ".claude/agents/**",
+    ".claude/rules/**",
+    ".claude/hooks/**",
+    ".claude/statusline.sh",
     ".claude/settings.json",
     "specs/.gitignore"
   ],

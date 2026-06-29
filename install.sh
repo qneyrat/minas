@@ -97,6 +97,10 @@ while IFS= read -r file; do
   INSTALLED=$((INSTALLED+1))
 done <<< "$FILES"
 
+for _sh in .claude/hooks/*.sh .claude/statusline.sh; do
+  [ -f "$_sh" ] && chmod +x "$_sh"
+done
+
 AGENTS=$(ls .claude/agents/*.md 2>/dev/null | wc -l | tr -d ' ')
 SKILLS=$(ls -d .claude/skills/*/ 2>/dev/null | wc -l | tr -d ' ')
 
