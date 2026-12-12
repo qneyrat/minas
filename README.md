@@ -98,10 +98,26 @@ an explicit "NOT responsible for X" boundary.
 | `minas-reviewer` | sonnet | pre-PR quality gate (proposes, doesn't rewrite) |
 | `minas-debugger` | sonnet | root-cause debugging |
 
+### Optional: `opusplan` for the main session
+
+The agents above pin their own models, but the main session runs on whatever
+model you picked. `opusplan` matches the minas flow: Opus while in plan mode
+(explore, clarify, spec), Sonnet once you approve `ExitPlanMode` and the session
+mostly orchestrates the executor and reviewer.
+
+Not set by the kit on purpose: a `model` key in the project's
+`.claude/settings.json` would override your user-level model in every project
+where minas is installed. Two ways to opt in:
+
+- **Globally**: run `/model opusplan` inside Claude Code. The choice is saved to
+  your settings, so it becomes your default everywhere, not just with minas.
+- **Per project**: add `"model": "opusplan"` to `.claude/settings.local.json`
+  (personal, not committed, so it doesn't apply to teammates).
+
 ## Install
 
-Requires Node.js ≥ 20 (for the resolver) and Claude Code v2.1.129+ (for
-`skillOverrides`; `defaultMode: "plan"` verified on v2.1.153).
+Requires Node.js ≥ 20 (for the resolver) and Claude Code (`defaultMode: "plan"`
+verified on v2.1.153).
 
 From a local checkout, `cd` into your target project and run the installer:
 
@@ -127,10 +143,12 @@ privacy `deny` patterns are unioned, so nothing you set is lost.
     "defaultMode": "plan",
     "deny": ["Read(.env*)", "Read(**/credentials*)", "Read(**/*secret*)"]
   },
-  "skillOverrides": { "minas:clarify": "on" },
   "clarify": { "ambiguityThreshold": 0.2, "maxRounds": 20 }
 }
 ```
+
+`clarify` is not a Claude Code setting: the `minas:clarify` skill reads it itself,
+so Claude Code does not validate it.
 
 - `defaultMode: "plan"` — read-only at every session start. ⚠️ If your project
   already sets a different `defaultMode`, the merge preserves it, so set it to
@@ -148,6 +166,7 @@ minas/
     skills/clarify/SKILL.md       # the minas:clarify gate
     agents/minas-*.md             # 6 agents
     rules/minas-loop.md           # loop back to plan mode when dev is done+verified
+    rules/minas-analysis-to-plan.md  # propose a plan after an actionable analysis
     hooks/minas-capture.sh        # mirrors mode + todos into ~/.claude/.minas-state/
     statusline.sh                 # mode badge · tasks · live git diff
   specs/                          # clarify outputs (written post-approval)

@@ -10,9 +10,6 @@
       "Read(**/id_*)"
     ]
   },
-  "skillOverrides": {
-    "minas:clarify": "on"
-  },
   "clarify": {
     "ambiguityThreshold": 0.2,
     "maxRounds": 20

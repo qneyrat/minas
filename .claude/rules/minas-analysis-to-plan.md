@@ -1,16 +1,20 @@
-# minas — après une analyse, initialiser un plan
+# minas — après une analyse, proposer un plan
 
-Après toute tâche d'analyse (review de diff, exploration de code, réponse à une
-question sur le code, audit, diagnostic…) qui produit des éléments actionnables
-(bugs, améliorations, corrections, décisions d'architecture…) :
+Après une tâche d'analyse (review de diff, exploration de code, audit,
+diagnostic…) qui produit des éléments actionnables (bugs, améliorations,
+corrections, décisions d'architecture…) :
 
 1. Présenter les conclusions de l'analyse.
-2. Immédiatement enchaîner sur l'initialisation d'un plan : quoi faire, dans quel
-   ordre, avec quelle approche.
-3. Lancer `/clarify` pour affiner si le périmètre ou les priorités ne sont pas
-   évidents.
+2. Proposer la suite sous forme de plan court : quoi faire, dans quel ordre,
+   avec quelle approche.
+3. Ne lancer `/clarify` que si le périmètre ou les priorités restent flous après
+   ce plan court.
 4. Attendre l'approbation du plan avant d'exécuter.
 
-Ne pas s'arrêter après l'analyse et attendre que l'utilisateur demande "prépare
-un plan" — l'initialisation du plan est la suite naturelle de toute analyse
-actionnables.
+Ne pas s'arrêter après l'analyse en attendant que l'utilisateur demande « prépare
+un plan » : la proposition de plan est la suite naturelle d'une analyse
+actionnable.
+
+Exceptions — répondre simplement, sans plan :
+- une question factuelle sur le code (« où est X ? », « que fait Y ? ») ;
+- l'utilisateur demande juste une réponse ou dit « pas de plan ».
