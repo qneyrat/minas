@@ -32,7 +32,7 @@ The skill passes you (in the prompt):
   Score *every* active component; do not invent or drop components.
 - **prior_entities**: the `ontology.entities` array you returned last round (empty on
   round 0). Used to compute `stability_ratio`.
-- **codebase_context** (brownfield only): cited paths/symbols from `minas-explore`.
+- **codebase_context** (brownfield only): cited paths/symbols from `Explore`.
 </Inputs>
 
 <Scoring_Rubric>

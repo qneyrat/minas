@@ -44,7 +44,7 @@ Only after you approve `ExitPlanMode` does the spec get written and execution be
 `/clarify "<vague idea>"` runs the scored interview:
 
 1. **Threshold** — resolves `clarify.ambiguityThreshold` (default `0.2`) and prints it.
-2. **Explore first** — detects greenfield vs brownfield via `minas-explore`; never
+2. **Explore first** — detects greenfield vs brownfield via `Explore`; never
    asks you a fact the code already reveals.
 3. **Topology** — enumerates 1–6 independent components and locks the list.
 4. **Interview loop** — each round targets the weakest `(component, dimension)`
@@ -91,12 +91,25 @@ an explicit "NOT responsible for X" boundary.
 
 | Agent | Model | Role |
 |---|---|---|
-| `minas-explore` | haiku | read-only codebase recon (cites `path:line`) |
+| `Explore` | haiku | read-only codebase recon (cites `path:line`); overrides the built-in `Explore` |
 | `minas-clarify-scorer` | opus | weighted ambiguity scoring (strict JSON) |
 | `minas-planner` | opus | 3–6 step implementation plan |
 | `minas-executor` | sonnet | implements the approved plan, no re-scope |
 | `minas-reviewer` | sonnet | pre-PR quality gate (proposes, doesn't rewrite) |
 | `minas-debugger` | sonnet | root-cause debugging |
+
+### Why `Explore` overrides the built-in
+
+In plan mode, Claude Code delegates broad codebase research to its built-in
+`Explore` subagent, which runs on the session's model (Opus on a Claude
+subscription), not on `minas-explore`. Measured on a real repo: on a broad
+planning request, two built-in `Explore` runs did about half of the session's
+Opus work. A project agent named `Explore` replaces the built-in one, so minas
+ships its scout under that name, pinned to haiku: plan-mode research and
+`/clarify` both use it.
+
+Upgrading from 0.2.x: the installer does not delete files, so remove the old
+`.claude/agents/minas-explore.md` from your project by hand.
 
 ### Optional: `opusplan` for the main session
 
@@ -164,7 +177,8 @@ minas/
   .claude/
     settings.json
     skills/clarify/SKILL.md       # the minas:clarify gate
-    agents/minas-*.md             # 6 agents
+    agents/explore.md             # Explore override (haiku)
+    agents/minas-*.md             # 5 minas agents
     rules/minas-loop.md           # loop back to plan mode when dev is done+verified
     rules/minas-analysis-to-plan.md  # propose a plan after an actionable analysis
     hooks/minas-capture.sh        # mirrors mode + todos into ~/.claude/.minas-state/

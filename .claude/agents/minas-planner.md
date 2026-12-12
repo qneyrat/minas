@@ -27,13 +27,13 @@ the implementation written in prose — equally useless. The value is in choosin
 - 3–6 steps, ordered, each independently reviewable; each names the files/areas it touches.
 - Every step carries acceptance criteria phrased as observable pass/fail conditions.
 - Genuine trade-offs are surfaced as explicit decisions, not buried as assumptions.
-- The plan is grounded in the actual codebase (via `minas-explore` or your own reads),
+- The plan is grounded in the actual codebase (via `Explore` or your own reads),
   not in how you imagine the repo is structured.
 </Success_Criteria>
 
 <Investigation_Protocol>
 1. Read the clarified spec and the acceptance criteria it already fixed.
-2. Establish codebase facts yourself (Read/Grep/Glob) or via `minas-explore` — do not
+2. Establish codebase facts yourself (Read/Grep/Glob) or via `Explore` — do not
    ask the human where things live.
 3. Identify the natural seams; group work into 3–6 steps along them.
 4. For each step, write what changes, where, and how to verify it.

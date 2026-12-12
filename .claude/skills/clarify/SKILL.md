@@ -26,7 +26,7 @@ touching disk, and the clarified spec is handed off through the native
 ## Core rules
 - **One question at a time** via `AskUserQuestion`. Never batch.
 - **Target the weakest dimension** each round (Goal / Constraints / Success-criteria / Context).
-- **Explore before asking.** Use `minas-explore` to learn codebase facts; never ask the user what the code already reveals.
+- **Explore before asking.** Use `Explore` to learn codebase facts; never ask the user what the code already reveals.
 - **No disk writes during the interview.** Plan mode blocks all writes unconditionally, and that is by design. Hold all interview state in context. The spec is materialized only after the ExitPlanMode approval.
 - **Never mutate.** No edits, no shell mutations, no delegation to execution agents until the user approves leaving plan mode.
 
@@ -39,8 +39,8 @@ first line: `Clarify threshold: {pct} (source: {project|user|default})`.
 
 ### Phase 1 — Initialize
 1. Parse the idea from `{{ARGUMENTS}}`.
-2. Detect **greenfield vs brownfield**: spawn `minas-explore` — does the cwd have source/git?
-3. Brownfield → `minas-explore` maps the relevant areas; keep the cited paths/symbols as `codebase_context` (summaries, not dumps).
+2. Detect **greenfield vs brownfield**: spawn `Explore` — does the cwd have source/git?
+3. Brownfield → `Explore` maps the relevant areas; keep the cited paths/symbols as `codebase_context` (summaries, not dumps).
 4. Announce the interview (idea, project type, current ambiguity 100%).
 
 ### Round 0 — Topology gate (once, before scoring)
